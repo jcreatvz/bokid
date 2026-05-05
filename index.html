@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=5"/>
+<title>BOKID Agency</title>
+<style>
+:root{--g:1rem;--mx:1rem;--my:1rem;--c:calc((100vw - (var(--mx)*2 + var(--g)*11))/12);--white:#fff;--black:#000}
+*{font:inherit;margin:0;padding:0;box-sizing:border-box}
+html{-webkit-text-size-adjust:none;-webkit-font-smoothing:antialiased}
+html,body{-webkit-tap-highlight-color:transparent;width:100%;height:100%}
+button{display:block;color:inherit;outline:0;background:0 0;border:0;cursor:pointer}
+a{color:inherit;text-decoration:none;display:inline-block}
+img,svg,video{display:block}
+body{background:var(--white);color:var(--black);font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;overscroll-behavior:none;letter-spacing:-.01em;font-size:1.1rem;line-height:1.2;overflow:hidden;cursor:none}
+
+.ln_{overflow:hidden;margin-left:-1px;margin-right:-1px;display:block}
+.ln{position:relative;will-change:transform;padding-left:1px;padding-right:1px;transform:translateY(102%);display:block}
+.ln.vis{transform:translateY(0);transition:transform 1.2s cubic-bezier(.19,1,.22,1)}
+.l{overflow:hidden;width:100%;height:3px}.l>div{border-bottom:1.34px solid;width:100%;height:1px;transform:translate(-100.1%)}
+.l.vis>div{transform:translate(0);transition:transform 1s cubic-bezier(.16,1,.3,1)}
+
+.cur{position:fixed;width:14px;height:14px;border-radius:50%;background:#fff;pointer-events:none;z-index:99999;mix-blend-mode:difference;will-change:transform;transition:width .35s cubic-bezier(.16,1,.3,1),height .35s cubic-bezier(.16,1,.3,1)}
+.cur.ex{width:56px;height:56px}
+
+#pre{position:fixed;inset:0;z-index:9998;pointer-events:all}
+#pre-bg{position:fixed;inset:0;background:var(--black);transition:opacity .6s cubic-bezier(.16,1,.3,1)}
+#pre-bg.out{opacity:0}
+#pre-prg{position:absolute;right:var(--mx);color:#fff;mix-blend-mode:difference;top:50%;transform:translateY(-50%);font-size:.9rem;font-variant-numeric:tabular-nums}
+
+#hd{position:fixed;top:var(--my);left:var(--mx);right:var(--mx);display:flex;color:#fff;mix-blend-mode:difference;pointer-events:none;z-index:9997;justify-content:space-between;align-items:start}
+#hd>*{pointer-events:auto}
+#hd-logo{font-size:1.05rem;font-weight:600;letter-spacing:.5px;white-space:nowrap;transform-origin:left top;transition:transform .8s cubic-bezier(.16,1,.3,1)}
+#hd-logo.shrink{transform:scale(.8)}
+#hd-r{display:flex;align-items:start;gap:var(--g)}
+#hd-r>*{overflow:hidden}
+#hd-menu{display:flex;pointer-events:all}
+#hd-menu>a:not(:last-child):after{content:", "}
+#hd-menu>a{position:relative;line-height:1}
+#hd-menu>a span{position:relative;overflow:hidden;display:inline-block}
+#hd-menu>a span:before{content:"";position:absolute;transform-origin:right;border-bottom:.1rem solid;width:100%;height:1px;transition:transform .8s cubic-bezier(.19,1,.22,1);bottom:0;left:0;transform:scaleX(0)}
+#hd-menu>a.on>span:before,#hd-menu>a:hover>span:before{transform-origin:left;transform:scaleX(1)}
+#hd-time{font-variant-numeric:tabular-nums;color:#ccc}
+#hd-ct{text-align:right;cursor:pointer;color:#ccc;transition:color .3s}
+#hd-ct:hover{color:#fff}
+
+#logo{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:9990;pointer-events:none;mix-blend-mode:difference;color:#fff;font-size:2.8rem;font-weight:300;letter-spacing:.15em;white-space:nowrap;transition:font-size .8s cubic-bezier(.16,1,.3,1),letter-spacing .8s cubic-bezier(.16,1,.3,1)}
+#logo-l,#logo-r{display:inline-block;transition:transform 1s cubic-bezier(.16,1,.3,1)}
+#logo.spread #logo-l{transform:translateX(-80%)}
+#logo.spread #logo-r{transform:translateX(80%)}
+#logo.small{font-size:1.4rem;letter-spacing:.08em}
+
+#fix{position:fixed;top:5rem;right:calc(var(--c) + var(--g)*3);width:calc(var(--c)*2);z-index:9997;transition:opacity .5s;font-size:.92rem;line-height:1.55}
+#fix.hid{opacity:0;pointer-events:none}
+#fix a{position:relative;display:inline-block}
+
+#ct{position:fixed;inset:0;z-index:10000;background:var(--black);color:#fff;display:flex;align-items:center;justify-content:center;opacity:0;visibility:hidden;transition:all .55s cubic-bezier(.16,1,.3,1)}
+#ct.open{opacity:1;visibility:visible}
+#ct-x{position:absolute;top:var(--my);right:var(--mx);font-size:.8rem;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.4);cursor:pointer;transition:color .3s}
+#ct-x:hover{color:#fff}
+#ct-in{text-align:center;transform:translateY(20px);opacity:0;transition:all .5s .1s cubic-bezier(.16,1,.3,1)}
+#ct.open #ct-in{transform:none;opacity:1}
+#ct-in p{font-size:.7rem;letter-spacing:3px;text-transform:uppercase;color:rgba(255,255,255,.25);margin-bottom:1.5rem}
+#ct-in h2{font-size:clamp(1.8rem,4.5vw,3.4rem);font-weight:300}
+#ct-in a{display:inline-block;margin-top:1rem;font-size:clamp(1rem,2vw,1.5rem);color:rgba(255,255,255,.4);transition:color .3s}
+#ct-in a:hover{color:#fff}
+
+#vp{position:fixed;inset:0;overflow:hidden}
+
+.box{position:absolute;border-radius:3px;overflow:hidden;will-change:transform;cursor:pointer;top:0;left:0;transition:opacity .3s}
+.box .pl{position:absolute;inset:0;filter:grayscale(1);transition:filter .5s cubic-bezier(.16,1,.3,1);width:100%;height:100%}
+.box:hover .pl{filter:grayscale(0)}
+.box.selected .pl{filter:grayscale(.3)}
+.box.fading-in{animation:boxIn .7s cubic-bezier(.16,1,.3,1) forwards}
+@keyframes boxIn{from{opacity:0;transform:var(--target) scale(.92)}to{opacity:1;transform:var(--target) scale(1)}}
+
+/* Sidebars */
+#ti0{position:fixed;top:50%;right:var(--g);width:calc(var(--c)*2 + var(--g));transform:translateY(-50%);font-size:1rem;font-weight:400;letter-spacing:-.02em;z-index:5;pointer-events:none;transition:opacity .4s;text-align:right;overflow:hidden;height:50vh}
+#ti0.hid{opacity:0}
+#ti0-inner{will-change:transform}
+.ti0-a{display:block;white-space:nowrap;overflow:hidden;transition:opacity .2s;opacity:.18;line-height:1.3;padding:1px 0}
+.ti0-a.on{opacity:1}
+#me0{position:fixed;top:50%;right:calc(var(--c)*2 + var(--g)*3);left:var(--mx);transform:translateY(-50%);font-size:.85rem;z-index:5;pointer-events:none;transition:opacity .4s;height:1.2em;width:90%}
+#me0.hid{opacity:0}
+.me0-r{position:absolute;display:flex;opacity:0;top:0;left:0;width:100%;color:#999;transition:opacity .25s}
+.me0-r.on{opacity:1}
+.me0-r>span:first-child{flex:7}.me0-r>span:nth-child(2){flex:2}.me0-r>span:last-child{text-align:right;flex:1}
+#ti1{position:fixed;bottom:var(--g);right:var(--g);width:calc(var(--c)*3 + var(--g)*2);font-size:1.4rem;letter-spacing:-.02em;z-index:5;pointer-events:none;transition:opacity .4s}
+#ti1.hid{opacity:0}
+.ti1-a{display:block;white-space:nowrap;overflow:hidden;transition:opacity .3s;opacity:.18;line-height:1.35}
+.ti1-a.on{opacity:1}
+#me1{position:fixed;bottom:calc(var(--g) + 14rem);right:var(--g);width:calc(var(--c)*6 + var(--g)*5);font-size:.82rem;z-index:5;pointer-events:none;transition:opacity .4s;height:1.2em}
+#me1.hid{opacity:0}
+.me1-r{position:absolute;display:flex;justify-content:space-between;opacity:0;width:100%;color:#999;transition:opacity .25s}
+.me1-r.on{opacity:1}
+
+#g-ov{position:fixed;inset:0;z-index:10;pointer-events:none}
+#g-ov-img{position:fixed;width:var(--c);top:50%;left:50%;transform:translate(-50%,-50%);clip-path:inset(50%);transition:clip-path .7s cubic-bezier(.16,1,.3,1);overflow:hidden}
+#g-ov-img.on{clip-path:inset(0%)}
+#g-ov-img .pl{width:100%;transition:transform 1.4s cubic-bezier(.16,1,.3,1);transform:scale(1.15)}
+#g-ov-img.on .pl{transform:scale(1)}
+#g-ov-ti{position:fixed;bottom:0;left:50%;transform:translateX(-50%);font-size:clamp(3rem,7.5vw,8rem);font-weight:200;letter-spacing:-.03em;white-space:nowrap;overflow:hidden;line-height:1}
+#g-ov-ti>div{transform:translateY(110%);transition:transform .7s cubic-bezier(.16,1,.3,1)}
+#g-ov-ti.on>div{transform:none}
+#g-ov-me{position:fixed;top:50%;left:var(--g);right:var(--g);transform:translateY(-50%);display:flex;gap:var(--g);font-size:.82rem;color:#999}
+#g-ov-me>div{overflow:hidden}
+#g-ov-me>div>div{transform:translateY(110%);transition:transform .7s cubic-bezier(.16,1,.3,1)}
+#g-ov-me.on>div>div{transform:none}
+
+#ms{position:fixed;left:var(--g);bottom:var(--g);z-index:700;font-size:.88rem}
+#ms>button{display:inline;font:inherit;color:inherit;padding:0;position:relative}
+#ms>button:before{content:"";position:absolute;transform-origin:right;border-bottom:1.34px solid;width:100%;height:1px;bottom:0;left:0;transform:scaleX(0);transition:transform .8s cubic-bezier(.19,1,.22,1)}
+#ms>button.on:before{transform-origin:left;transform:scaleX(1)}
+#cp{position:fixed;bottom:var(--g);right:var(--g);color:#c9c9c9;font-size:.82rem;z-index:700}
+
+.pl{display:block}
+.pl-0{background:linear-gradient(145deg,#222,#444)}.pl-1{background:linear-gradient(145deg,#181830,#1a2540)}.pl-2{background:linear-gradient(145deg,#1e3a2c,#162a1e)}.pl-3{background:linear-gradient(145deg,#35250f,#251508)}.pl-4{background:linear-gradient(145deg,#e5ddd4,#cec4ba)}.pl-5{background:linear-gradient(145deg,#ede5db,#ddd0c2)}.pl-6{background:linear-gradient(145deg,#0b1724,#152a48)}.pl-7{background:linear-gradient(145deg,#181818,#303030)}.pl-8{background:linear-gradient(145deg,#cfc8be,#b5ada3)}.pl-9{background:linear-gradient(145deg,#261506,#42281a)}.pl-10{background:linear-gradient(145deg,#c2cad2,#a0a8b0)}.pl-11{background:linear-gradient(145deg,#333,#555)}.pl-12{background:linear-gradient(145deg,#080818,#161636)}.pl-13{background:linear-gradient(145deg,#d2cab8,#bab2a0)}.pl-14{background:linear-gradient(145deg,#0c1828,#1a2c50)}.pl-15{background:linear-gradient(145deg,#152a48,#2a5090)}.pl-16{background:linear-gradient(145deg,#161616,#252525)}.pl-17{background:linear-gradient(145deg,#ddd5ca,#ccc4b8)}.pl-18{background:linear-gradient(145deg,#161616,#363636)}
+
+@media(max-width:900px){#ti0,#me0,#ti1,#me1,#fix{display:none}#g-ov-ti{font-size:clamp(2rem,5vw,4rem)}}
+@media(max-width:640px){body{cursor:auto}.cur{display:none}#hd-time{display:none}}
+</style>
+</head>
+<body>
+
+<div class="cur" id="cur"></div>
+<div id="pre"><div id="pre-bg"></div><div id="pre-prg"><div>00</div></div></div>
+
+<header id="hd">
+  <div id="hd-logo">BOKID Agency</div>
+  <div id="hd-r">
+    <div id="hd-menu"><a href="/" class="on"><span>Work</span></a><a href="/about"><span>About</span></a></div>
+    <div id="hd-time"><span>MST 00:00 AM</span></div>
+    <button id="hd-ct">Contact</button>
+  </div>
+</header>
+
+<div id="logo" class="spread"><span id="logo-l">BOK</span><span id="logo-r">ID</span></div>
+
+<div id="fix">
+  <p><span class="ln_"><span class="ln">The studio is shaped by people who care</span></span><span class="ln_"><span class="ln">deeply about design and the process behind.</span></span><span class="ln_"><span class="ln">Each project becomes a case study and a</span></span><span class="ln_"><span class="ln">meaningful part of our portfolio.</span></span></p>
+  <div style="margin-top:1rem"><span class="ln_"><span class="ln">Contact:</span></span> <a href="mailto:info@bokid.agency"><span class="ln_"><span class="ln">info@bokid.agency</span></span><div class="l"><div></div></div></a></div>
+</div>
+
+<div id="ct"><button id="ct-x">Close</button><div id="ct-in"><p>Get in touch</p><h2>Let's make wow<br>projects together</h2><a href="mailto:info@bokid.agency">info@bokid.agency</a><p style="margin-top:2rem">Creative studio · Worldwide</p></div></div>
+
+<div id="ti0" class="hid"><div id="ti0-inner"></div></div><div id="me0" class="hid"></div>
+<div id="ti1" class="hid"></div><div id="me1" class="hid"></div>
+
+<div id="g-ov">
+  <div id="g-ov-img"><div class="pl" id="g-ov-pl"></div></div>
+  <div id="g-ov-ti"><div id="g-ov-ti-t"></div></div>
+  <div id="g-ov-me"><div><div id="g-ov-n"></div></div><div><div id="g-ov-i"></div></div><div><div id="g-ov-s"></div></div><div><div id="g-ov-num"></div></div></div>
+</div>
+
+<div id="vp"></div>
+
+<div id="ms"><button class="on" data-m="0">Vertical,</button> <button data-m="1">Horizontal,</button> <button data-m="2">Grid</button></div>
+<div id="cp">©2026 BOKID</div>
+
+<script>
+// ═══════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════
+const P=[
+  {n:'Makhno',i:'Architecture, Furniture',s:'Creative Direction, Web Design/Dev',ar:1,w:190,p:0},
+  {n:'Source Unknown',i:'Fashion',s:'Web Design/Dev',ar:.8,w:250,p:1},
+  {n:'Autex',i:'Architecture',s:'Web Design',ar:1,w:260,p:2},
+  {n:"Odin's Crow",i:'Fashion, Photography',s:'Creative Direction, Web Design/Dev',ar:.67,w:190,p:3},
+  {n:'Olga Prudka',i:'Photography, Fashion',s:'Web Design/Dev, Identity',ar:1.5,w:280,p:4},
+  {n:'Yulia',i:'Fashion',s:'Web Design/Dev, Identity',ar:1,w:190,p:5},
+  {n:'The Ways We Work',i:'Technology',s:'Web Design/Dev',ar:.8,w:250,p:6},
+  {n:'Design Education',i:'Education',s:'Concept, Web Design/Dev, Identity',ar:1,w:260,p:7},
+  {n:"Design Books",i:'Education',s:'Concept, Web Design/Dev, Identity',ar:.67,w:190,p:8},
+  {n:'Eminente',i:'Fashion, Photography',s:'Creative Direction, Web Design/Dev',ar:1.5,w:280,p:9},
+  {n:'Abetka',i:'Culture',s:'Concept, Web Design/Dev, Identity',ar:1,w:190,p:10},
+  {n:'BlackSheep',i:'Architecture, Development',s:'Creative Direction, Web Design/Dev',ar:.8,w:250,p:11},
+  {n:'Salience Labs',i:'Technology',s:'Web Design/Dev, 3D',ar:1,w:260,p:12},
+  {n:'AI Modernism',i:'Culture, Side Project',s:'Concept, Web Design/Dev, Identity',ar:.67,w:190,p:13},
+  {n:'Glyphic Bio',i:'Technology, Biotech',s:'Creative Direction, Web Design/Dev, 3D',ar:1.5,w:280,p:14},
+  {n:'Porsche Taycan',i:'Automotive',s:'Web Design/Dev',ar:1,w:190,p:15},
+  {n:'Ayocin Lamp',i:'Technology, Furniture',s:'Creative Direction, Web Design/Dev',ar:.8,w:250,p:16},
+  {n:'Grids',i:'Education, Side Project',s:'Concept, Web Design/Dev, Identity',ar:1,w:260,p:17},
+  {n:'Peter Lindbergh',i:'Fashion, Photography',s:'Concept, Web Design/Dev',ar:.67,w:190,p:18},
+];
+const N=P.length, pad=i=>String((i%N)+1).padStart(2,'0');
+
+// ═══════════════════════════════════════
+// DOM POOL
+// ═══════════════════════════════════════
+const vp=document.getElementById('vp');
+const POOL=40;
+const boxes=[];
+for(let i=0;i<POOL;i++){
+  const el=document.createElement('div');
+  el.className='box';
+  el.innerHTML='<div class="pl"></div>';
+  el.style.display='none';
+  vp.appendChild(el);
+  boxes.push({el,idx:-1,x:0,y:0,w:0,h:0});
+}
+const VW=()=>window.innerWidth, VH=()=>window.innerHeight;
+
+// ═══════════════════════════════════════
+// LAYOUT CALCULATORS
+// ═══════════════════════════════════════
+function layoutM0(){
+  const items=[], cx=VW()/2, gap=7;
+  let y=VH()*.12;
+  for(let i=0;i<N;i++){
+    const p=P[i], w=p.w, h=w/p.ar;
+    items.push({x:cx-w/2, y, w, h, idx:i});
+    y+=h+gap;
+  }
+  return{items, total:y+VH()*.1, axis:'y'};
+}
+
+function layoutM1(){
+  const items=[], cy=VH()/2, gap=14;
+  let x=VW()*.15;
+  for(let i=0;i<N;i++){
+    const p=P[i], h=Math.min(VH()*.52,380), w=h*p.ar;
+    items.push({x, y:cy-h/2, w, h, idx:i});
+    x+=w+gap;
+  }
+  return{items, total:x+VW()*.2, axis:'x'};
+}
+
+function layoutM2(){
+  const items=[], vw=VW(), vh=VH();
+  const cols=Math.max(2,Math.min(5,Math.floor(vw/280)));
+  const padX=vw*.05, padY=vh*.1, gapX=18, gapY=28;
+  const colW=(vw-padX*2-(cols-1)*gapX)/cols;
+  const rows=[]; let row=[];
+  for(let i=0;i<N;i++){row.push(i);if(row.length===cols||i===N-1){rows.push(row);row=[]}}
+  let y=padY;
+  for(let r=0;r<rows.length;r++){
+    let maxH=0;
+    for(const idx of rows[r]){const h=colW/P[idx].ar;if(h>maxH)maxH=h}
+    for(let c=0;c<rows[r].length;c++){
+      const idx=rows[r][c], x=padX+c*(colW+gapX), h=colW/P[idx].ar, yOff=(maxH-h)/2;
+      items.push({x, y:y+yOff, w:colW, h, idx});
+    }
+    y+=maxH+gapY;
+  }
+  return{items, total:y+vh*.15, axis:'y'};
+}
+
+// ═══════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════
+let mode=0, scrollT=0, scrollC=0, layout=null, lastTime=0;
+let transitioning=false, transTimer=null;
+const dampLog=Math.log(.91);
+
+// SELECTION STATE
+let selectedIdx=0;       // persists across modes
+let scrollIdle=0;        // ms since last scroll input
+let snapping=false;      // true while snap animation in progress
+let userScrolling=false; // true during active input
+const SNAP_DELAY=250;    // ms idle before snap kicks in
+
+function recompute(){
+  if(mode===0)layout=layoutM0();
+  else if(mode===1)layout=layoutM1();
+  else layout=layoutM2();
+}
+
+function wrapVal(v,total){return((v%total)+total)%total}
+
+// ═══════════════════════════════════════
+// Compute scroll value that centers a project index
+// ═══════════════════════════════════════
+function scrollToCenterIdx(idx, L){
+  if(!L)return 0;
+  const it=L.items.find(x=>x.idx===idx);
+  if(!it)return 0;
+  if(L.axis==='y'){
+    return it.y + it.h/2 - VH()/2;
+  } else {
+    return it.x + it.w/2 - VW()/2;
+  }
+}
+
+// Find nearest item to viewport center from layout items (not from rendered boxes)
+function nearestToCenterFromScroll(L, sc){
+  if(!L)return 0;
+  const mid=L.axis==='y'?VH()/2:VW()/2;
+  const T=L.total;
+  let best=0, bestD=Infinity;
+  for(let i=0;i<L.items.length;i++){
+    const it=L.items[i];
+    let pos=L.axis==='y'? it.y+it.h/2-sc : it.x+it.w/2-sc;
+    // Wrap check
+    if(T>0){
+      pos=((pos%T)+T)%T;
+      if(pos>T/2) pos-=T;
+    }
+    const d=Math.abs(pos-mid);
+    if(d<bestD){bestD=d;best=it.idx}
+  }
+  return best;
+}
+
+// Snap scroll: compute target that centers nearest item
+function computeSnapTarget(){
+  if(!layout)return scrollT;
+  const L=layout, T=L.total;
+  const mid=L.axis==='y'?VH()/2:VW()/2;
+  let bestIdx=0, bestD=Infinity;
+
+  for(let i=0;i<L.items.length;i++){
+    const it=L.items[i];
+    const itemCenter=L.axis==='y'? it.y+it.h/2 : it.x+it.w/2;
+    // Compute wrapped distance from current scroll center
+    let diff=itemCenter-scrollC-mid;
+    if(T>0){
+      diff=((diff%T)+T)%T;
+      if(diff>T/2)diff-=T;
+    }
+    const d=Math.abs(diff);
+    if(d<bestD){bestD=d;bestIdx=it.idx}
+  }
+  selectedIdx=bestIdx;
+  return scrollToCenterIdx(bestIdx, L);
+}
+
+// ═══════════════════════════════════════
+// RENDER
+// ═══════════════════════════════════════
+function renderBoxes(){
+  if(!layout||transitioning)return;
+  const L=layout, items=L.items, T=L.total;
+  const vw=VW(), vh=VH(), sc=scrollC;
+  let pi=0;
+  const viewSize=L.axis==='y'?vh:vw;
+  const copies=Math.ceil(viewSize/T)+2;
+
+  for(let cp=-1;cp<=copies;cp++){
+    const off=cp*T;
+    for(let i=0;i<items.length;i++){
+      if(pi>=POOL)break;
+      const it=items[i];
+      let x,y;
+      if(L.axis==='y'){
+        x=it.x; y=it.y+off-sc;
+        if(y>vh+150||y+it.h<-150)continue;
+      } else {
+        x=it.x+off-sc; y=it.y;
+        if(x>vw+150||x+it.w<-150)continue;
+      }
+      const b=boxes[pi];
+      b.el.style.display='';
+      b.el.style.width=it.w+'px';
+      b.el.style.height=it.h+'px';
+      b.el.style.transform=`translate3d(${Math.round(x*10)/10}px,${Math.round(y*10)/10}px,0)`;
+      b.el.children[0].className='pl pl-'+it.idx;
+      b.el.dataset.i=it.idx;
+      // Selected highlight
+      b.el.classList.toggle('selected',it.idx===selectedIdx && mode<2);
+      b.x=x;b.y=y;b.w=it.w;b.h=it.h;b.idx=it.idx;
+      pi++;
+    }
+  }
+  for(let i=pi;i<POOL;i++){boxes[i].el.style.display='none';boxes[i].idx=-1}
+}
+
+// ═══════════════════════════════════════
+// MAIN TICK
+// ═══════════════════════════════════════
+function tick(t){
+  const dt=(t-lastTime)/16.666||1;
+  lastTime=t;
+
+  if(!transitioning){
+    // Track idle time for snap
+    if(userScrolling){
+      scrollIdle=0;
+      snapping=false;
+    } else {
+      scrollIdle+=dt*16.666;
+    }
+
+    // Snap-to-center for modes 0 and 1
+    if(mode<2 && !snapping && !userScrolling && scrollIdle>SNAP_DELAY && Math.abs(scrollT-scrollC)<5){
+      const snapTarget=computeSnapTarget();
+      // Wrap-aware snap target
+      if(layout&&layout.total>0){
+        const T=layout.total;
+        let diff=snapTarget-scrollT;
+        if(diff>T/2)diff-=T;
+        else if(diff<-T/2)diff+=T;
+        scrollT=scrollC+diff;
+      } else {
+        scrollT=snapTarget;
+      }
+      snapping=true;
+    }
+
+    // For grid mode, just track closest for selectedIdx
+    if(mode===2 && scrollIdle>100){
+      selectedIdx=nearestToCenterFromScroll(layout, scrollC);
+    }
+
+    // Damped scroll
+    const lam=-Math.expm1(dampLog*dt);
+    scrollC+=(scrollT-scrollC)*lam;
+    if(Math.abs(scrollC-scrollT)<.2)scrollC=scrollT;
+
+    // Infinite wrap
+    if(layout&&layout.total>0){
+      const T=layout.total;
+      const oldT=scrollT;
+      scrollT=wrapVal(scrollT,T);
+      scrollC+=scrollT-oldT;
+      const diff=scrollT-scrollC;
+      if(diff>T/2)scrollC+=T;
+      else if(diff<-T/2)scrollC-=T;
+    }
+    renderBoxes();
+  }
+
+  tickSidebars();
+  tickFix();
+  tickCursor();
+  tickReveals();
+  requestAnimationFrame(tick);
+}
+
+// ═══════════════════════════════════════
+// INPUT — mark as scrolling, clear on idle
+// ═══════════════════════════════════════
+let scrollEndTimer=null;
+function onScrollInput(delta){
+  if(transitioning)return;
+  userScrolling=true;
+  snapping=false;
+  scrollT+=delta;
+  clearTimeout(scrollEndTimer);
+  scrollEndTimer=setTimeout(()=>{userScrolling=false},120);
+}
+
+document.addEventListener('wheel',e=>{e.preventDefault();onScrollInput(e.deltaY)},{passive:false});
+let ty=0,tx=0;
+document.addEventListener('touchstart',e=>{ty=e.touches[0].clientY;tx=e.touches[0].clientX},{passive:true});
+document.addEventListener('touchmove',e=>{
+  const dy=ty-e.touches[0].clientY,dx=tx-e.touches[0].clientX;
+  ty=e.touches[0].clientY;tx=e.touches[0].clientX;
+  onScrollInput(mode===1?dx:dy);
+},{passive:true});
+document.addEventListener('touchend',()=>{clearTimeout(scrollEndTimer);scrollEndTimer=setTimeout(()=>{userScrolling=false},120)});
+document.addEventListener('keydown',e=>{
+  if(transitioning)return;
+  if(e.key==='ArrowDown'||e.key===' ')onScrollInput(VH()*.5);
+  if(e.key==='ArrowUp')onScrollInput(-VH()*.5);
+  if(e.key==='ArrowRight')onScrollInput(VW()*.3);
+  if(e.key==='ArrowLeft')onScrollInput(-VW()*.3);
+});
+
+// ═══════════════════════════════════════
+// SIDEBARS — driven by selectedIdx
+// ═══════════════════════════════════════
+const ti0=document.getElementById('ti0'),me0=document.getElementById('me0');
+const ti1=document.getElementById('ti1'),me1=document.getElementById('me1');
+const ti0Inner=document.getElementById('ti0-inner');
+let sidebarIdx=-1;
+let ti0ScrollC=0;
+let ti0ItemH=0; // cached height of one title line
+let ti0SetH=0;  // height of one full set (N titles)
+const TI0_COPIES=5; // enough copies to never see edges
+
+function buildSidebars(){
+  let t0='',m0='',t1='',m1='';
+  // Build one set of titles
+  let oneSet='';
+  for(let i=0;i<N;i++){
+    oneSet+=`<div class="ti0-a" data-i="${i}">${P[i].n}</div>`;
+    m0+=`<div class="me0-r" data-i="${i}"><span>${P[i].i}</span><span>${P[i].s}</span><span>${pad(i)}</span></div>`;
+    t1+=`<div class="ti1-a" data-i="${i}">${P[i].n}</div>`;
+    m1+=`<div class="me1-r" data-i="${i}"><span>${pad(i)}</span><span>${P[i].i}</span></div>`;
+  }
+  // Repeat title set for seamless infinite loop
+  for(let c=0;c<TI0_COPIES;c++) t0+=oneSet;
+  ti0Inner.innerHTML=t0;
+  me0.innerHTML=m0;ti1.innerHTML=t1;me1.innerHTML=m1;
+
+  // Cache measurements after DOM paint
+  requestAnimationFrame(()=>{
+    const items=ti0Inner.querySelectorAll('.ti0-a');
+    if(items.length>0){
+      ti0ItemH=items[0].offsetHeight;
+      ti0SetH=ti0ItemH*N;
+    }
+  });
+}
+buildSidebars();
+
+function tickSidebars(){
+  ti0.classList.toggle('hid',mode!==0);me0.classList.toggle('hid',mode!==0);
+  ti1.classList.toggle('hid',mode!==1);me1.classList.toggle('hid',mode!==1);
+
+  // === Live visual tracking — find nearest to center EVERY frame ===
+  let closest=-1, minD=Infinity;
+  if(mode<2){
+    const mid=mode===1?VW()/2:VH()/2;
+    for(let i=0;i<POOL;i++){
+      const b=boxes[i];
+      if(b.el.style.display==='none'||b.idx<0)continue;
+      const center=mode===1?(b.x+b.w/2):(b.y+b.h/2);
+      const d=Math.abs(center-mid);
+      if(d<minD){minD=d;closest=b.idx}
+    }
+  }
+
+  // === Counter-scroll for #ti0 in vertical mode ===
+  if(mode===0 && ti0SetH>0 && closest>=0){
+    const containerH=ti0.offsetHeight;
+    // We want the title at index `closest` to be centered in the container.
+    // The middle copy set starts at index (Math.floor(TI0_COPIES/2) * N).
+    // The title for `closest` within that set is at position:
+    //   (middleCopyStart + closest) * ti0ItemH
+    // We need to translateY the inner so that position lands at containerH/2.
+    const middleStart=Math.floor(TI0_COPIES/2)*N;
+    const titlePos=(middleStart + closest)*ti0ItemH;
+    const targetY= -(titlePos - containerH/2 + ti0ItemH/2);
+
+    // Smooth lerp — handle wrap for seamless loop
+    let diff=targetY - ti0ScrollC;
+    // If the jump is larger than one set, wrap it
+    if(diff > ti0SetH/2) diff -= ti0SetH;
+    else if(diff < -ti0SetH/2) diff += ti0SetH;
+    ti0ScrollC += diff * 0.18;
+
+    // Keep ti0ScrollC from drifting too far — re-center periodically
+    // by wrapping it modulo ti0SetH (one set height)
+    const baseOffset = -(middleStart * ti0ItemH - containerH/2 + ti0ItemH/2);
+    const distFromBase = ti0ScrollC - baseOffset;
+    if(Math.abs(distFromBase) > ti0SetH * 1.5){
+      // Snap back to equivalent position in middle set
+      ti0ScrollC += (distFromBase > 0 ? -ti0SetH : ti0SetH);
+    }
+
+    ti0Inner.style.transform = `translate3d(0,${Math.round(ti0ScrollC*10)/10}px,0)`;
+  }
+
+  if(mode>1)return;
+
+  if(closest<0||closest===sidebarIdx)return;
+  sidebarIdx=closest;
+  ti0Inner.querySelectorAll('.ti0-a').forEach(a=>a.classList.toggle('on',+a.dataset.i===closest));
+  me0.querySelectorAll('.me0-r').forEach(a=>a.classList.toggle('on',+a.dataset.i===closest));
+  ti1.querySelectorAll('.ti1-a').forEach(a=>a.classList.toggle('on',+a.dataset.i===closest));
+  me1.querySelectorAll('.me1-r').forEach(a=>a.classList.toggle('on',+a.dataset.i===closest));
+}
+
+// ═══════════════════════════════════════
+// MODE SWITCH — FLIP + persistent selection
+// ═══════════════════════════════════════
+function switchMode(nm){
+  if(nm===mode||transitioning)return;
+
+  // 1. Capture old positions
+  const oldPos=new Map();
+  for(let i=0;i<POOL;i++){
+    const b=boxes[i];
+    if(b.el.style.display==='none'||b.idx<0)continue;
+    if(!oldPos.has(b.idx))oldPos.set(b.idx,{x:b.x,y:b.y,w:b.w,h:b.h});
+  }
+
+  // 2. Switch mode, compute new layout
+  mode=nm;
+  recompute();
+
+  // 3. Compute scroll to center the selectedIdx in new layout
+  const targetScroll=scrollToCenterIdx(selectedIdx, layout);
+  scrollT=targetScroll;
+  scrollC=targetScroll;
+  snapping=false;
+  userScrolling=false;
+  scrollIdle=0;
+  sidebarIdx=-1;
+
+  // 4. Place items at new positions
+  renderForFlip();
+
+  // 5. UI (logo isolated)
+  document.querySelectorAll('#ms button').forEach(b=>b.classList.toggle('on',+b.dataset.m===nm));
+  document.getElementById('hd-logo').classList.toggle('shrink',nm===2);
+  const logo=document.getElementById('logo');
+  logo.classList.toggle('spread',nm!==2);
+  logo.classList.toggle('small',nm===2);
+
+  // 6. FLIP animate
+  transitioning=true;
+  let animCount=0, animDone=0;
+
+  for(let i=0;i<POOL;i++){
+    const b=boxes[i];
+    if(b.el.style.display==='none'||b.idx<0)continue;
+    const old=oldPos.get(b.idx);
+    const el=b.el;
+    const newT=`translate3d(${Math.round(b.x*10)/10}px,${Math.round(b.y*10)/10}px,0)`;
+
+    if(old){
+      const sx=old.w/Math.max(b.w,.1), sy=old.h/Math.max(b.h,.1);
+      el.style.transition='none';
+      el.style.transformOrigin='0 0';
+      el.style.transform=`translate3d(${old.x}px,${old.y}px,0) scale(${sx},${sy})`;
+      el.offsetHeight;
+      el.style.transition='transform .85s cubic-bezier(.16,1,.3,1)';
+      el.style.transform=newT+' scale(1,1)';
+      animCount++;
+      const done=()=>{
+        el.style.transition='';el.style.transformOrigin='';el.style.transform=newT;
+        animDone++;if(animDone>=animCount)finishTransition();
+        el.removeEventListener('transitionend',done);
+      };
+      el.addEventListener('transitionend',done,{once:true});
+    } else {
+      el.style.opacity='0';
+      el.style.transform=newT;
+      el.offsetHeight;
+      el.style.transition='opacity .6s cubic-bezier(.16,1,.3,1)';
+      el.style.opacity='1';
+      const done2=()=>{el.style.transition=''};
+      el.addEventListener('transitionend',done2,{once:true});
+    }
+  }
+
+  clearTimeout(transTimer);
+  transTimer=setTimeout(finishTransition,1000);
+  if(animCount===0)finishTransition();
+}
+
+// Render for FLIP — places one box per layout item (no infinite copies)
+function renderForFlip(){
+  if(!layout)return;
+  const L=layout, items=L.items, sc=scrollC;
+  for(let i=0;i<POOL;i++){boxes[i].el.style.display='none';boxes[i].idx=-1}
+  for(let i=0;i<Math.min(items.length,POOL);i++){
+    const it=items[i], b=boxes[i];
+    let x,y;
+    if(L.axis==='y'){x=it.x;y=it.y-sc}
+    else{x=it.x-sc;y=it.y}
+    b.el.style.display='';
+    b.el.style.width=it.w+'px';
+    b.el.style.height=it.h+'px';
+    b.el.style.transform=`translate3d(${Math.round(x*10)/10}px,${Math.round(y*10)/10}px,0)`;
+    b.el.children[0].className='pl pl-'+it.idx;
+    b.el.dataset.i=it.idx;
+    b.el.classList.toggle('selected',it.idx===selectedIdx&&mode<2);
+    b.x=x;b.y=y;b.w=it.w;b.h=it.h;b.idx=it.idx;
+  }
+}
+
+function finishTransition(){
+  if(!transitioning)return;
+  clearTimeout(transTimer);
+  transitioning=false;
+  for(let i=0;i<POOL;i++){
+    const el=boxes[i].el;
+    el.style.transition='';el.style.transformOrigin='';
+    el.classList.remove('fading-in');
+  }
+  renderBoxes();
+}
+
+document.querySelectorAll('#ms button').forEach(b=>b.addEventListener('click',()=>switchMode(+b.dataset.m)));
+
+// ═══════════════════════════════════════
+// GRID HOVER
+// ═══════════════════════════════════════
+let gOvA=-1;
+vp.addEventListener('mouseover',e=>{
+  if(mode!==2||transitioning)return;
+  const box=e.target.closest('.box');
+  if(!box){hideGOv();return}
+  showGOv(parseInt(box.dataset.i));
+});
+vp.addEventListener('mouseleave',()=>hideGOv());
+
+function showGOv(i){
+  if(isNaN(i)||gOvA===i)return;
+  gOvA=i;const p=P[i];
+  document.getElementById('g-ov-pl').className='pl pl-'+p.p;
+  document.getElementById('g-ov-img').style.aspectRatio=p.ar;
+  document.getElementById('g-ov-img').classList.add('on');
+  document.getElementById('g-ov-ti-t').textContent=p.n;
+  document.getElementById('g-ov-ti').classList.add('on');
+  document.getElementById('g-ov-n').textContent=p.n;
+  document.getElementById('g-ov-i').textContent=p.i;
+  document.getElementById('g-ov-s').textContent=p.s;
+  document.getElementById('g-ov-num').textContent=pad(i);
+  document.getElementById('g-ov-me').classList.add('on');
+}
+function hideGOv(){
+  if(gOvA<0)return;gOvA=-1;
+  document.getElementById('g-ov-img').classList.remove('on');
+  document.getElementById('g-ov-ti').classList.remove('on');
+  document.getElementById('g-ov-me').classList.remove('on');
+}
+
+// ═══════════════════════════════════════
+// UTILITIES
+// ═══════════════════════════════════════
+function tickFix(){document.getElementById('fix').classList.toggle('hid',scrollC>120||mode===2)}
+
+function tickReveals(){
+  const vh=VH();
+  document.querySelectorAll('.ln:not(.vis)').forEach(el=>{if(el.getBoundingClientRect().top<vh*.92)el.classList.add('vis')});
+  document.querySelectorAll('.l:not(.vis)').forEach(el=>{if(el.getBoundingClientRect().top<vh*.9)el.classList.add('vis')});
+}
+
+const curEl=document.getElementById('cur');
+let mx=0,my=0,cux=0,cuy=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY});
+function tickCursor(){cux+=(mx-cux)*.12;cuy+=(my-cuy)*.12;curEl.style.transform=`translate3d(${cux-7}px,${cuy-7}px,0)`}
+document.addEventListener('mouseover',e=>{
+  if(e.target.closest('a,button,.box'))curEl.classList.add('ex');else curEl.classList.remove('ex');
+});
+
+document.getElementById('hd-ct').addEventListener('click',()=>document.getElementById('ct').classList.add('open'));
+document.getElementById('ct-x').addEventListener('click',()=>document.getElementById('ct').classList.remove('open'));
+
+function updateClock(){
+  const t=new Date().toLocaleTimeString('en-US',{timeZone:'America/Denver',hour:'numeric',minute:'2-digit',hour12:true});
+  document.querySelector('#hd-time>span').textContent='MST '+t;
+}
+updateClock();setInterval(updateClock,10000);
+
+let prg=0;const prgEl=document.querySelector('#pre-prg>div');
+function animPre(){
+  prg+=2;if(prgEl)prgEl.textContent=String(Math.min(prg,100)).padStart(2,'0');
+  if(prg>=100){document.getElementById('pre-bg').classList.add('out');setTimeout(()=>{const p=document.getElementById('pre');p.style.pointerEvents='none';p.style.zIndex='-1'},600);return}
+  requestAnimationFrame(animPre);
+}
+window.addEventListener('load',()=>setTimeout(animPre,200));
+
+let rzT;window.addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{recompute();if(!transitioning){const s=scrollToCenterIdx(selectedIdx,layout);scrollT=s;scrollC=s;renderBoxes()}},100)});
+
+// ═══════════════════════════════════════
+// INIT — center on first item
+// ═══════════════════════════════════════
+recompute();
+const initScroll=scrollToCenterIdx(selectedIdx,layout);
+scrollT=initScroll;scrollC=initScroll;
+// Init ti0 scroll position after DOM is painted
+requestAnimationFrame(()=>{
+  requestAnimationFrame(()=>{
+    // Remeasure in case first rAF wasn't enough
+    const items=ti0Inner.querySelectorAll('.ti0-a');
+    if(items.length>0){
+      ti0ItemH=items[0].offsetHeight;
+      ti0SetH=ti0ItemH*N;
+    }
+    if(ti0SetH>0){
+      const containerH=ti0.offsetHeight;
+      const middleStart=Math.floor(TI0_COPIES/2)*N;
+      const titlePos=(middleStart+selectedIdx)*ti0ItemH;
+      ti0ScrollC=-(titlePos - containerH/2 + ti0ItemH/2);
+      ti0Inner.style.transform=`translate3d(0,${Math.round(ti0ScrollC)}px,0)`;
+    }
+  });
+});
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>
