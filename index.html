@@ -443,12 +443,13 @@ function onScrollInput(delta){
 }
 
 document.addEventListener('wheel',e=>{e.preventDefault();onScrollInput(e.deltaY)},{passive:false});
+const TOUCH_MULT=2.1;
 let ty=0,tx=0;
 document.addEventListener('touchstart',e=>{ty=e.touches[0].clientY;tx=e.touches[0].clientX},{passive:true});
 document.addEventListener('touchmove',e=>{
-  const dy=ty-e.touches[0].clientY,dx=tx-e.touches[0].clientX;
+  const dy=ty-e.touches[0].clientY;
   ty=e.touches[0].clientY;tx=e.touches[0].clientX;
-  onScrollInput(mode===1?dx:dy);
+  onScrollInput(dy*TOUCH_MULT);
 },{passive:true});
 document.addEventListener('touchend',()=>{clearTimeout(scrollEndTimer);scrollEndTimer=setTimeout(()=>{userScrolling=false},120)});
 document.addEventListener('keydown',e=>{
