@@ -44,11 +44,14 @@ body{background:var(--white);color:var(--black);font-family:'Helvetica Neue',Hel
 #hd-ct{text-align:right;cursor:pointer;color:#ccc;transition:color .3s}
 #hd-ct:hover{color:#fff}
 
-#logo{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:9990;pointer-events:none;mix-blend-mode:difference;color:#fff;font-size:2.8rem;font-weight:300;letter-spacing:.15em;white-space:nowrap;transition:font-size .8s cubic-bezier(.16,1,.3,1),letter-spacing .8s cubic-bezier(.16,1,.3,1)}
-#logo-l,#logo-r{display:inline-block;transition:transform 1s cubic-bezier(.16,1,.3,1)}
-#logo.spread #logo-l{transform:translateX(-80%)}
-#logo.spread #logo-r{transform:translateX(80%)}
-#logo.small{font-size:1.4rem;letter-spacing:.08em}
+#logo{position:fixed;top:calc(50% + var(--logo-y,0px));transform:translate(-50%,calc(-50% + var(--logo-y1,0px)));z-index:9990;pointer-events:none;will-change:transform;mix-blend-mode:difference;color:#fff;transition:color .4s ease-out;left:50%}
+#logo>svg{position:relative;z-index:1;aspect-ratio:1;overflow:visible;width:13rem;transition:width 1.6s cubic-bezier(.19,1,.22,1)}
+#logo.is-intro>svg{transition:none}
+#logo.is-on>svg{width:var(--logo-w,13rem)}
+#logo #logo-l{transition:transform 1s cubic-bezier(.16,1,.3,1)}
+#logo #logo-r{transition:transform 1s cubic-bezier(.16,1,.3,1)}
+#logo.is-spread #logo-l{transform:translate(-137%)}
+#logo.is-spread #logo-r{transform:translate(137%)}
 
 #fix{position:fixed;top:5rem;right:calc(var(--c) + var(--g)*3);width:calc(var(--c)*2);z-index:9997;transition:opacity .5s;font-size:.92rem;line-height:1.55}
 #fix.hid{opacity:0;pointer-events:none}
@@ -134,7 +137,7 @@ body{background:var(--white);color:var(--black);font-family:'Helvetica Neue',Hel
   </div>
 </header>
 
-<div id="logo" class="spread"><span id="logo-l">BOK</span><span id="logo-r">ID</span></div>
+<div id="logo" class="is-spread"><svg viewBox="0 0 400 400" fill="none"><g id="logo-r"><path d="M355.556 0.00292969L379.111 24.0029L400 44.4473V355.57L376.016 379.111L355.571 400H222.223V392.508C318.774 381.481 393.771 299.495 393.771 199.992C393.771 100.489 318.774 18.5016 222.223 7.47461V0L355.556 0.00292969Z" fill="currentColor"></path></g><g id="logo-l"><path d="M177.777 7.47266C81.2195 18.4935 6.21582 100.484 6.21582 199.992C6.21604 299.5 81.2197 381.489 177.777 392.51V400L44.4443 399.997L20.8887 375.997L0 355.553V44.4287L23.9844 20.8887L44.4287 0H177.777V7.47266Z" fill="currentColor"></path></g></svg></div>
 
 <div id="fix">
   <p><span class="ln_"><span class="ln">The studio is shaped by people who care</span></span><span class="ln_"><span class="ln">deeply about design and the process behind.</span></span><span class="ln_"><span class="ln">Each project becomes a case study and a</span></span><span class="ln_"><span class="ln">meaningful part of our portfolio.</span></span></p>
@@ -586,8 +589,10 @@ function switchMode(nm){
   document.querySelectorAll('#ms button').forEach(b=>b.classList.toggle('on',+b.dataset.m===nm));
   document.getElementById('hd-logo').classList.toggle('shrink',nm===2);
   const logo=document.getElementById('logo');
-  logo.classList.toggle('spread',nm!==2);
-  logo.classList.toggle('small',nm===2);
+  logo.classList.toggle('is-spread',nm!==2);
+  logo.classList.toggle('is-on',nm===2);
+  if(nm===2) logo.style.setProperty('--logo-w','6rem');
+  else logo.style.removeProperty('--logo-w');
 
   // 6. FLIP animate
   transitioning=true;
